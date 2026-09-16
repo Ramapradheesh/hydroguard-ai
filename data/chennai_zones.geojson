@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-adyar-basin",
+        "name": "Adyar River Basin",
+        "regionCode": "ZONE-13",
+        "elevationMeters": 4.5,
+        "slopeDegrees": 1.2,
+        "imperviousPercentage": 78.5,
+        "drainageCapacityScore": 0.45,
+        "centerLat": 13.0067,
+        "centerLng": 80.2444,
+        "dangerWaterLevelM": 4.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2150, 13.0150],
+            [80.2350, 13.0200],
+            [80.2600, 13.0100],
+            [80.2700, 12.9980],
+            [80.2500, 12.9900],
+            [80.2200, 12.9950],
+            [80.2150, 13.0150]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-velachery-lowlands",
+        "name": "Velachery Catchment Basin",
+        "regionCode": "ZONE-14",
+        "elevationMeters": 2.1,
+        "slopeDegrees": 0.5,
+        "imperviousPercentage": 92.0,
+        "drainageCapacityScore": 0.30,
+        "centerLat": 12.9780,
+        "centerLng": 80.2180,
+        "dangerWaterLevelM": 3.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2000, 12.9900],
+            [80.2250, 12.9920],
+            [80.2350, 12.9750],
+            [80.2200, 12.9600],
+            [80.1980, 12.9700],
+            [80.2000, 12.9900]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-pallikaranai-marsh",
+        "name": "Pallikaranai Wetland Zone",
+        "regionCode": "ZONE-15",
+        "elevationMeters": 1.8,
+        "slopeDegrees": 0.3,
+        "imperviousPercentage": 60.0,
+        "drainageCapacityScore": 0.50,
+        "centerLat": 12.9350,
+        "centerLng": 80.2150,
+        "dangerWaterLevelM": 2.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.1950, 12.9550],
+            [80.2250, 12.9580],
+            [80.2380, 12.9250],
+            [80.2100, 12.9100],
+            [80.1880, 12.9300],
+            [80.1950, 12.9550]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-cooum-river-basin",
+        "name": "Cooum River Central Reach",
+        "regionCode": "ZONE-09",
+        "elevationMeters": 5.2,
+        "slopeDegrees": 1.5,
+        "imperviousPercentage": 88.0,
+        "drainageCapacityScore": 0.40,
+        "centerLat": 13.0720,
+        "centerLng": 80.2520,
+        "dangerWaterLevelM": 4.8
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2200, 13.0800],
+            [80.2550, 13.0850],
+            [80.2800, 13.0700],
+            [80.2650, 13.0550],
+            [80.2300, 13.0600],
+            [80.2200, 13.0800]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-madipakkam-lake",
+        "name": "Madipakkam Lake Depression",
+        "regionCode": "ZONE-12",
+        "elevationMeters": 3.0,
+        "slopeDegrees": 0.8,
+        "imperviousPercentage": 85.0,
+        "drainageCapacityScore": 0.35,
+        "centerLat": 12.9640,
+        "centerLng": 80.1980,
+        "dangerWaterLevelM": 3.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.1800, 12.9750],
+            [80.2050, 12.9780],
+            [80.2100, 12.9520],
+            [80.1850, 12.9480],
+            [80.1800, 12.9750]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CITIZEN
+  AUTHORITY
+  ADMIN
+}
+
+enum ReportStatus {
+  REPORTED
+  VERIFIED
+  REJECTED
+  RESOLVED
+}
+
+enum SeverityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskLevel {
+  SAFE
+  LOW
+  MODERATE
+  HIGH
+  CRITICAL
+}
+
+enum AlertLevel {
+  ADVISORY
+  WATCH
+  WARNING
+  EMERGENCY_EVACUATION
+}
+
+enum ShelterStatus {
+  OPEN
+  NEAR_CAPACITY
+  FULL
+  CLOSED
+}
+
+enum SensorType {
+  RAINFALL_1H_MM
+  RAINFALL_3H_MM
+  RAINFALL_6H_MM
+  RIVER_WATER_LEVEL_M
+  SOIL_MOISTURE_PCT
+  DRAINAGE_FLOW_RATE_CMS
+}
+
+model User {
+  id              String         @id @default(uuid())
+  email           String         @unique
+  passwordHash    String
+  fullName        String
+  phone           String?
+  role            Role           @default(CITIZEN)
+  badgeNumber     String?
+  department      String?
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  reports         FloodReport[]  @relation("UserReports")
+  verifiedReports FloodReport[]  @relation("AdminVerifiedReports")
+  alertsIssued    Alert[]        @relation("AuthorityAlerts")
+  auditLogs       AuditLog[]
+
+  @@index([role])
+}
+
+model RiskZone {
+  id                    String              @id @default(uuid())
+  name                  String              @unique
+  regionCode            String
+  centerLat             Float
+  centerLng             Float
+  polygonGeoJson        Json
+  elevationMeters       Float
+  slopeDegrees          Float
+  imperviousPercentage  Float
+  drainageCapacityScore Float
+  dangerWaterLevelM     Float               @default(3.5)
+  
+  currentRiskLevel      RiskLevel           @default(SAFE)
+  riskScore             Float               @default(0.0)
+  predictedWaterDepthCm Float               @default(0.0)
+  predictedPeakAt       DateTime?
+  lastEvaluatedAt       DateTime            @default(now())
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  telemetry             TelemetryReading[]
+  alerts                Alert[]
+  reports               FloodReport[]
+  shelters              Shelter[]
+
+  @@index([currentRiskLevel])
+}
+
+model TelemetryReading {
+  id          String     @id @default(uuid())
+  zoneId      String
+  zone        RiskZone   @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  sensorType  SensorType
+  value       Float
+  unit        String
+  recordedAt  DateTime   @default(now())
+  isSimulated Boolean    @default(false)
+
+  @@index([zoneId, recordedAt])
+  @@index([sensorType])
+}
+
+model FloodReport {
+  id              String        @id @default(uuid())
+  userId          String?
+  user            User?         @relation("UserReports", fields: [userId], references: [id], onDelete: SetNull)
+  zoneId          String?
+  zone            RiskZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  
+  title           String
+  description     String
+  latitude        Float
+  longitude       Float
+  waterDepthCm    Float
+  severity        SeverityLevel
+  imageUrl        String?
+  status          ReportStatus  @default(REPORTED)
+  upvotesCount    Int           @default(0)
+  
+  verifiedById    String?
+  verifiedBy      User?         @relation("AdminVerifiedReports", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedAt      DateTime?
+  adminNotes      String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status])
+  @@index([severity])
+  @@index([latitude, longitude])
+}
+
+model Alert {
+  id                    String        @id @default(uuid())
+  zoneId                String?
+  zone                  RiskZone?     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  issuedById            String
+  issuedBy              User          @relation("AuthorityAlerts", fields: [issuedById], references: [id])
+  
+  title                 String
+  message               String
+  alertLevel            AlertLevel
+  radiusKm              Float         @default(5.0)
+  evacuationRecommended Boolean       @default(false)
+  isActive              Boolean       @default(true)
+  expiresAt             DateTime?
+
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([isActive, alertLevel])
+}
+
+model Shelter {
+  id               String        @id @default(uuid())
+  zoneId           String?
+  zone             RiskZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  name             String
+  address          String
+  latitude         Float
+  longitude        Float
+  capacityTotal    Int
+  capacityOccupied Int           @default(0)
+  contactPerson    String
+  contactPhone     String
+  status           ShelterStatus @default(OPEN)
+  amenities        Json
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  details   Json
+  ipAddress String?
+  timestamp DateTime @default(now())
+
+  @@index([action, timestamp])
+}
+
+model WeatherSnapshot {
+  id               String   @id @default(uuid())
+  cityName         String   @default("Chennai")
+  latitude         Float
+  longitude        Float
+  temperatureC     Float
+  humidityPct      Float
+  rainfallMm       Float    @default(0.0)
+  windSpeedKmh     Float    @default(0.0)
+  weatherCondition String   @default("Cloudy")
+  source           String   @default("Open-Meteo")
+  isDemo           Boolean  @default(false)
+  recordedAt       DateTime @default(now())
+
+  @@index([cityName, recordedAt])
+}
+
+model FloodPrediction {
+  id                    String    @id @default(uuid())
+  zoneId                String?
+  latitude              Float
+  longitude             Float
+  riskLevel             RiskLevel
+  riskScore             Float
+  probability           Float
+  confidence            Float
+  predictedWaterDepthCm Float     @default(0.0)
+  rainfall1hMm          Float     @default(0.0)
+  rainfallCumulativeMm  Float     @default(0.0)
+  temperatureC          Float?
+  humidityPct           Float?
+  riverWaterLevelM      Float?
+  modelVersion          String    @default("v1.0.0-baseline-randomforest")
+  isBaselineModel       Boolean   @default(true)
+  source                String    @default("FASTAPI_AI_SERVICE")
+  createdAt             DateTime  @default(now())
+
+  @@index([latitude, longitude, createdAt])
+  @@index([riskLevel])
+}
+
+
