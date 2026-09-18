@@ -20,8 +20,9 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 
 interface HealthData {
-  backendStatus: string;
-  dbStatus: string;
+  backendStatus: 'healthy' | 'offline' | 'checking';
+  dbStatus: 'connected' | 'degraded' | 'unreachable' | 'checking';
+  dbStatusText: string;
   timestamp: string;
   loading: boolean;
 }
@@ -31,6 +32,7 @@ export const LandingPage: React.FC = () => {
   const [health, setHealth] = useState<HealthData>({
     backendStatus: 'checking',
     dbStatus: 'checking',
+    dbStatusText: 'CHECKING...',
     timestamp: '',
     loading: true,
   });
@@ -38,17 +40,26 @@ export const LandingPage: React.FC = () => {
   const checkSystemHealth = async () => {
     setHealth((prev) => ({ ...prev, loading: true }));
     try {
-      const res = await api.get('/health', { timeout: 4000 });
+      const res = await api.get('/health', { timeout: 6000 });
+      const data = res.data || {};
+
+      const isDbConnected =
+        data.databaseConnected === true ||
+        data.database === 'connected' ||
+        data.database === 'CONNECTED';
+
       setHealth({
-        backendStatus: res.data.status || 'healthy',
-        dbStatus: res.data.database || 'Connected',
-        timestamp: res.data.timestamp || new Date().toISOString(),
+        backendStatus: data.status === 'healthy' || data.status === 'online' ? 'healthy' : 'offline',
+        dbStatus: isDbConnected ? 'connected' : 'degraded',
+        dbStatusText: isDbConnected ? 'CONNECTED' : 'DATABASE DEGRADED',
+        timestamp: data.timestamp || new Date().toISOString(),
         loading: false,
       });
     } catch {
       setHealth({
         backendStatus: 'offline',
         dbStatus: 'unreachable',
+        dbStatusText: 'DATABASE UNAVAILABLE',
         timestamp: new Date().toISOString(),
         loading: false,
       });
@@ -139,7 +150,7 @@ export const LandingPage: React.FC = () => {
           <button
             onClick={checkSystemHealth}
             disabled={health.loading}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors self-start sm:self-auto"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors self-start sm:self-auto disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${health.loading ? 'animate-spin' : ''}`} />
             <span>Re-verify Connection</span>
@@ -152,17 +163,23 @@ export const LandingPage: React.FC = () => {
               <Server className="w-5 h-5 text-indigo-400" />
               <div>
                 <div className="text-xs text-slate-400 font-medium">Express API Engine</div>
-                <div className="text-xs font-mono font-bold text-white">Port 5000</div>
+                <div className="text-xs font-mono font-bold text-white">Node.js / Express</div>
               </div>
             </div>
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                 health.backendStatus === 'healthy'
                   ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                  : health.backendStatus === 'checking'
+                  ? 'bg-slate-800 text-slate-400 border border-slate-700'
                   : 'bg-red-950 text-red-300 border border-red-800'
               }`}
             >
-              {health.backendStatus.toUpperCase()}
+              {health.backendStatus === 'healthy'
+                ? 'ONLINE'
+                : health.backendStatus === 'checking'
+                ? 'CHECKING...'
+                : 'OFFLINE'}
             </span>
           </div>
 
@@ -174,8 +191,18 @@ export const LandingPage: React.FC = () => {
                 <div className="text-xs font-mono font-bold text-white">Neon Cloud / Prisma</div>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
-              CONNECTED
+            <span
+              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                health.dbStatus === 'connected'
+                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                  : health.dbStatus === 'degraded'
+                  ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                  : health.dbStatus === 'checking'
+                  ? 'bg-slate-800 text-slate-400 border border-slate-700'
+                  : 'bg-red-950 text-red-300 border border-red-800'
+              }`}
+            >
+              {health.dbStatusText}
             </span>
           </div>
 

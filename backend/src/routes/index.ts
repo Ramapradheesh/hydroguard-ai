@@ -41,12 +41,19 @@ apiRouter.get('/emergency/contacts', getEmergencyContacts);
 
 
 
-apiRouter.get('/health', (_req, res) => {
+import { checkDatabaseConnection } from '../config/db.js';
+
+apiRouter.get('/health', async (_req, res) => {
+  const dbConnected = await checkDatabaseConnection();
   res.json({
     status: 'healthy',
     system: 'HydroGuard AI Backend',
+    databaseConnected: dbConnected,
+    database: dbConnected ? 'connected' : 'degraded',
+    databaseStatus: dbConnected ? 'CONNECTED' : 'DATABASE DEGRADED',
     timestamp: new Date().toISOString(),
   });
 });
+
 
 export default apiRouter;

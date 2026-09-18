@@ -6,6 +6,8 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import { apiRateLimiter } from './middlewares/rateLimiter.js';
 import { ENV } from './config/env.js';
 
+import { checkDatabaseConnection } from './config/db.js';
+
 export const app = express();
 
 // Security: Disable Express server banner to prevent fingerprinting
@@ -74,14 +76,18 @@ app.get('/', (_req: Request, res: Response) => {
   });
 });
 
-app.get('/health', (_req: Request, res: Response) => {
+app.get('/health', async (_req: Request, res: Response) => {
+  const dbConnected = await checkDatabaseConnection();
   res.json({
     status: 'healthy',
     service: 'flood-monitoring-backend',
-    database: 'connected (PostgreSQL / Neon)',
+    databaseConnected: dbConnected,
+    database: dbConnected ? 'connected' : 'degraded',
+    databaseStatus: dbConnected ? 'CONNECTED' : 'DATABASE DEGRADED',
     timestamp: new Date().toISOString(),
   });
 });
+
 
 // API Routes
 app.use('/api', apiRouter);
